@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SS - Access Management System</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f4f6f9}
+header{background:#1e3a8a;color:#fff;padding:15px;text-align:center}
+.container{max-width:1000px;margin:auto;padding:20px}
+.card{background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.1);margin:15px 0}
+input,button,select{width:100%;padding:10px;margin:8px 0}
+button{background:#1e3a8a;color:#fff;border:none;cursor:pointer}
+.hidden{display:none}
+.status{font-weight:bold}
+</style>
+</head>
+<body>
+<header><h1>SS - Single File Demo</h1></header>
+
+<div class="container">
+<div class="card">
+<h2>User Registration</h2>
+<input id="regUser" placeholder="Username">
+<input id="regPass" type="password" placeholder="Password">
+<button onclick="register()">Register</button>
+</div>
+
+<div class="card">
+<h2>User Login</h2>
+<input id="loginUser" placeholder="Username">
+<input id="loginPass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="userPanel" class="card hidden">
+<h2>User Dashboard</h2>
+<button onclick="requestAccess()">Request Access</button>
+<p>Request Status: <span id="status">None</span></p>
+
+<h3>Verify Access Code</h3>
+<input id="codeInput" placeholder="Enter Access Code">
+<button onclick="verifyCode()">Verify</button>
+</div>
+
+<div class="card">
+<h2>Admin Panel (Demo)</h2>
+<button onclick="approve()">Approve Request</button>
+<button onclick="reject()">Reject Request</button>
+<p>Generated Code: <span id="generatedCode">-</span></p>
+</div>
+
+<div id="protected" class="card hidden">
+<h2>Protected Website</h2>
+<p>Access Granted Successfully.</p>
+</div>
+</div>
+
+<script>
+let currentUser="";
+
+function register(){
+ const u=document.getElementById('regUser').value;
+ const p=document.getElementById('regPass').value;
+ localStorage.setItem('user',JSON.stringify({u,p}));
+ alert('Registered');
+}
+
+function login(){
+ const data=JSON.parse(localStorage.getItem('user')||'{}');
+ const u=document.getElementById('loginUser').value;
+ const p=document.getElementById('loginPass').value;
+ if(u===data.u && p===data.p){
+   currentUser=u;
+   document.getElementById('userPanel').classList.remove('hidden');
+   document.getElementById('loginMsg').innerText='Login Success';
+ }else{
+   document.getElementById('loginMsg').innerText='Invalid Login';
+ }
+}
+
+function requestAccess(){
+ localStorage.setItem('requestStatus','Pending');
+ document.getElementById('status').innerText='Pending';
+}
+
+function approve(){
+ localStorage.setItem('requestStatus','Approved');
+ let code=Math.random().toString(36).substring(2,8).toUpperCase();
+ localStorage.setItem('accessCode',code);
+ document.getElementById('generatedCode').innerText=code;
+ document.getElementById('status').innerText='Approved';
+}
+
+function reject(){
+ localStorage.setItem('requestStatus','Rejected');
+ document.getElementById('status').innerText='Rejected';
+}
+
+function verifyCode(){
+ const code=document.getElementById('codeInput').value;
+ if(code===localStorage.getItem('accessCode')){
+   document.getElementById('protected').classList.remove('hidden');
+ }else{
+   alert('Invalid Code');
+ }
+}
+</script>
+</body>
+</html>
